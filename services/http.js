@@ -18,6 +18,21 @@ async function fetchJson(url, { headers = {}, timeoutMs = 9000 } = {}) {
   }
 }
 
+async function fetchText(url, { headers = {}, timeoutMs = 9000 } = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': DEFAULT_UA, ...headers },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // HEAD 探测文件大小，判断是否可播/可下
 async function probeSize(url, { headers = {}, timeoutMs = 6000 } = {}) {
   if (!url) return 0;
@@ -41,4 +56,4 @@ async function probeSize(url, { headers = {}, timeoutMs = 6000 } = {}) {
 
 const md5 = (s) => require('node:crypto').createHash('md5').update(s).digest('hex');
 
-module.exports = { DEFAULT_UA, fetchJson, probeSize, md5 };
+module.exports = { DEFAULT_UA, fetchJson, fetchText, probeSize, md5 };

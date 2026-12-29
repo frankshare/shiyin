@@ -1,100 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <clipPath id="squircle">
-      <path d="M0 512 C0 137 137 0 512 0 S1024 137 1024 512 887 1024 512 1024 0 887 0 512 Z"/>
-    </clipPath>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0" stop-color="#7A4BFF"/>
-      <stop offset="0.6" stop-color="#5A2BE8"/>
-      <stop offset="1" stop-color="#4519CE"/>
-    </linearGradient>
-    <radialGradient id="lift" cx="0.5" cy="0.4" r="0.75">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="noteGlow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#E8D9FF" stop-opacity="0.55"/>
-      <stop offset="0.5" stop-color="#C9B2FF" stop-opacity="0.2"/>
-      <stop offset="1" stop-color="#C9B2FF" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="handGrad" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#FBEBD6"/>
-      <stop offset="0.55" stop-color="#F3D9B8"/>
-      <stop offset="1" stop-color="#E9C49A"/>
-    </linearGradient>
-    <linearGradient id="noteFill" x1="0.1" y1="0" x2="0.9" y2="1">
+    <linearGradient id="noteFill" x1="0.2" y1="0" x2="0.8" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="0.6" stop-color="#F4ECFF"/>
-      <stop offset="1" stop-color="#DCC9FF"/>
+      <stop offset="0.6" stop-color="#F7F2FF"/>
+      <stop offset="1" stop-color="#E9DDFF"/>
     </linearGradient>
-    <filter id="noise">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/>
-      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.045 0"/>
-      <feComposite operator="over" in2="SourceGraphic"/>
-    </filter>
-    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="20"/>
-    </filter>
-    <filter id="soft2" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="26"/>
+    <filter id="noteShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#2A0F8E" flood-opacity="0.35"/>
     </filter>
   </defs>
 
-  <g>
-    <rect width="1024" height="1024" fill="url(#bg)" filter="url(#noise)"/>
-    <rect width="1024" height="1024" fill="url(#lift)"/>
-    <circle cx="516" cy="420" r="250" fill="url(#noteGlow)"/>
+  <!-- 纯色底 -->
+  <rect width="1024" height="1024" fill="#5B2CE6"/>
 
-    <!-- 声波弧 -->
-    <path d="M 700 340 A 240 240 0 0 1 700 500" fill="none" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="20" stroke-linecap="round"/>
-    <path d="M 756 292 A 320 320 0 0 1 756 548" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="16" stroke-linecap="round"/>
-    <path d="M 332 340 A 240 240 0 0 0 332 500" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="16" stroke-linecap="round"/>
-
-    <!-- 手托投影 -->
-    <ellipse cx="512" cy="838" rx="250" ry="44" fill="#2A0F8E" opacity="0.42" filter="url(#soft)"/>
-
-    <!-- ===== 音符（抖音风错位霓虹）===== -->
-    <g transform="rotate(-8 520 410)">
-      <!-- 青色错位层 -->
-      <g fill="#6FE3FF" opacity="0.75" transform="translate(-18 -10)">
-        <path d="M 404 316 L 648 288 L 648 316 L 404 344 Z"/>
-        <path d="M 412 330 h 26 v 170 h -26 z"/>
-        <path d="M 622 302 h 26 v 150 h -26 z"/>
-        <ellipse cx="392" cy="516" rx="56" ry="42" transform="rotate(-18 392 516)"/>
-        <ellipse cx="602" cy="488" rx="56" ry="42" transform="rotate(-18 602 488)"/>
-      </g>
-      <!-- 粉色错位层 -->
-      <g fill="#FF8FCB" opacity="0.7" transform="translate(16 12)">
-        <path d="M 404 316 L 648 288 L 648 316 L 404 344 Z"/>
-        <path d="M 412 330 h 26 v 170 h -26 z"/>
-        <path d="M 622 302 h 26 v 150 h -26 z"/>
-        <ellipse cx="392" cy="516" rx="56" ry="42" transform="rotate(-18 392 516)"/>
-        <ellipse cx="602" cy="488" rx="56" ry="42" transform="rotate(-18 602 488)"/>
-      </g>
-      <!-- 音符主体 -->
-      <g fill="url(#noteFill)">
-        <path d="M 404 316 L 648 288 L 648 316 L 404 344 Z"/>
-        <path d="M 412 330 h 26 v 170 h -26 z"/>
-        <path d="M 622 302 h 26 v 150 h -26 z"/>
-        <ellipse cx="392" cy="516" rx="56" ry="42" transform="rotate(-18 392 516)"/>
-        <ellipse cx="602" cy="488" rx="56" ry="42" transform="rotate(-18 602 488)"/>
-      </g>
-      <!-- 音符高光 -->
-      <path d="M 408 320 L 640 293" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round" fill="none"/>
-      <ellipse cx="378" cy="502" rx="24" ry="12" fill="#FFFFFF" opacity="0.75" filter="url(#soft)" transform="rotate(-18 378 502)"/>
+  <!-- 白音符（粗壮简洁） -->
+  <g transform="rotate(-8 512 512)" filter="url(#noteShadow)">
+    <g fill="url(#noteFill)">
+      <!-- 符头 -->
+      <ellipse cx="370" cy="660" rx="96" ry="74" transform="rotate(-20 370 660)"/>
+      <ellipse cx="622" cy="630" rx="96" ry="74" transform="rotate(-20 622 630)"/>
+      <!-- 符干 -->
+      <rect x="420" y="340" width="54" height="336" rx="27"/>
+      <rect x="672" y="310" width="54" height="336" rx="27"/>
+      <!-- 连梁 -->
+      <rect x="420" y="318" width="306" height="76" rx="38" transform="rotate(-6.5 420 356)"/>
     </g>
-
-    <!-- ===== 托起的手 ===== -->
-    <g stroke-linecap="round" fill="none">
-      <path d="M 318 596 C 330 700 402 756 504 756 C 604 756 672 714 696 644" stroke="url(#handGrad)" stroke-width="94"/>
-      <path d="M 350 588 C 322 540 328 494 358 458" stroke="url(#handGrad)" stroke-width="64"/>
-      <path d="M 664 668 C 690 610 692 566 678 528" stroke="url(#handGrad)" stroke-width="56"/>
-      <path d="M 600 700 C 630 640 636 590 622 548" stroke="url(#handGrad)" stroke-width="56"/>
-      <path d="M 536 712 C 566 656 574 606 562 566" stroke="url(#handGrad)" stroke-width="56"/>
-      <ellipse cx="430" cy="668" rx="105" ry="38" fill="#FFFFFF" opacity="0.35" filter="url(#soft2)" transform="rotate(-18 430 668)"/>
-    </g>
-
-    <!-- 签名小星 -->
-    <path d="M 810 208 Q 817 228 837 235 Q 817 242 810 262 Q 803 242 783 235 Q 803 228 810 208 Z" fill="#FFFFFF" opacity="0.9"/>
   </g>
 </svg>

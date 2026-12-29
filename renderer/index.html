@@ -2,11 +2,17 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https: http: data:; media-src https: http:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: http: data: file:; media-src 'self' https: http: file: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
   <title>拾音</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- 自定义壁纸主题的底层 -->
+  <div id="wallpaper-layer" hidden>
+    <img id="wp-img" alt="" />
+    <video id="wp-video" muted loop playsinline preload="auto" hidden></video>
+    <div class="wp-shade"></div>
+  </div>
   <div id="app">
     <!-- 标题栏：左侧标题 + 右侧窗口按钮（Windows 文字样式） -->
     <div id="titlebar">
@@ -28,9 +34,17 @@
     <!-- 侧栏 -->
     <aside id="sidebar">
       <nav class="nav">
-        <div class="nav-item active" data-view="search">
+        <div class="nav-item" data-view="search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
           <span>搜索</span>
+        </div>
+        <div class="nav-item active" data-view="daily">
+          <svg viewBox="0 0 24 24"><path d="M12 3.2l1.75 5.05L18.8 10l-5.05 1.75L12 16.8l-1.75-5.05L5.2 10l5.05-1.75z"/><path d="M18.6 15.2l.72 2.08 2.08.72-2.08.72-.72 2.08-.72-2.08L15.8 18l2.08-.72z"/></svg>
+          <span>每日推荐</span>
+        </div>
+        <div class="nav-item" data-view="charts">
+          <svg viewBox="0 0 24 24"><path d="M12 3c1.1 3.8 4.8 4.9 4.8 8.8a4.8 4.8 0 0 1-9.6 0c0-1.9.9-3.3 1.9-4.7.5 1.9 1.4 2.4 1.9 2.4C10.2 7 11.2 5 12 3z"/><path d="M12 21a2.3 2.3 0 0 0 2.3-2.3c0-1.3-.9-2.2-2.3-3.7-1.4 1.5-2.3 2.4-2.3 3.7A2.3 2.3 0 0 0 12 21z"/></svg>
+          <span>热榜</span>
         </div>
         <div class="nav-item" data-view="queue">
           <svg viewBox="0 0 24 24"><path d="M3 6h13M3 12h13M3 18h9"/><circle cx="18.5" cy="16.5" r="2.5"/><path d="M21 16.5V9l-3 1"/></svg>
@@ -41,6 +55,11 @@
           <span>我喜欢</span>
           <em class="badge" id="fav-count"></em>
         </div>
+        <div class="nav-item" data-view="playlists">
+          <svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 11h8M8 15h5"/></svg>
+          <span>歌单</span>
+          <em class="badge" id="playlist-count"></em>
+        </div>
         <div class="nav-item" data-view="recent">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
           <span>最近播放</span>
@@ -49,6 +68,10 @@
           <svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
           <span>下载管理</span>
           <em class="badge" id="dl-count"></em>
+        </div>
+        <div class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 14.9a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 .9-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5.9h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+          <span>设置</span>
         </div>
       </nav>
       <div class="sidebar-foot">
@@ -66,7 +89,7 @@
 
     <!-- 主内容 -->
     <main id="main">
-      <section id="view-search" class="view active">
+      <section id="view-search" class="view">
         <header id="search-header">
           <div class="search-box">
             <svg viewBox="0 0 24 24" class="sb-icon"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -85,6 +108,65 @@
         <div class="load-more-wrap"><button id="load-more" class="btn-ghost" hidden>加载更多</button></div>
       </section>
 
+      <!-- 每日推荐 -->
+      <section id="view-daily" class="view active">
+        <div class="daily-hero">
+          <div class="daily-kicker" id="daily-date">每日推荐</div>
+          <h2>今天听点什么</h2>
+          <p class="daily-sub" id="daily-sub">正在根据你的收听口味挑选 15 首…</p>
+          <div class="daily-tags" id="daily-tags"></div>
+          <div class="daily-actions">
+            <button class="btn-primary" id="daily-play-all">
+              <svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+              播放全部
+            </button>
+            <button class="btn-ghost" id="daily-refresh">换一批</button>
+          </div>
+          <div class="daily-orb" aria-hidden="true"></div>
+        </div>
+        <div class="list" id="daily-list"></div>
+      </section>
+
+      <!-- 热榜 -->
+      <section id="view-charts" class="view">
+        <div class="view-head chart-head">
+          <h2>热榜</h2>
+          <div class="platform-chips" id="chart-platforms">
+            <button class="chip active" data-platform="netease">网易云</button>
+            <button class="chip" data-platform="kuwo">酷我</button>
+            <button class="chip" data-platform="kugou">酷狗</button>
+            <button class="chip" data-platform="migu">咪咕</button>
+          </div>
+        </div>
+        <div id="chart-index">
+          <div class="chart-groups" id="chart-groups"></div>
+        </div>
+        <div id="chart-detail" hidden>
+          <div class="chart-detail-top">
+            <button class="btn-ghost ly-back" id="chart-back">
+              <svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+              <span>返回榜单</span>
+            </button>
+          </div>
+          <div class="chart-detail-head">
+            <img class="chart-detail-cover cover-fallback" id="chart-detail-cover" alt="" />
+            <div class="cd-main">
+              <div class="cd-kicker" id="chart-detail-platform">热榜</div>
+              <div class="cd-name" id="chart-detail-name"></div>
+              <p class="cd-desc" id="chart-detail-desc"></p>
+              <div class="cd-meta" id="chart-detail-meta"></div>
+              <div class="cd-actions">
+                <button class="btn-primary" id="chart-play-all">
+                  <svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+                  播放全部
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="list" id="chart-song-list"></div>
+        </div>
+      </section>
+
       <section id="view-queue" class="view">
         <div class="view-head">
           <h2>播放队列</h2>
@@ -94,8 +176,52 @@
       </section>
 
       <section id="view-fav" class="view">
-        <div class="view-head"><h2>我喜欢</h2></div>
+        <div class="view-head">
+          <h2>我喜欢</h2>
+          <button class="btn-primary" id="fav-play-all">
+            <svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+            播放全部
+          </button>
+        </div>
         <div class="list" id="fav-list"></div>
+      </section>
+
+      <!-- 自定义歌单 -->
+      <section id="view-playlists" class="view">
+        <div class="view-head" id="playlist-head">
+          <h2>我的歌单</h2>
+          <button class="btn-ghost" id="playlist-new">＋ 新建歌单</button>
+        </div>
+        <div id="playlist-index">
+          <div class="playlist-grid" id="playlist-grid"></div>
+        </div>
+        <div id="playlist-detail" hidden>
+          <div class="playlist-detail-top">
+            <button class="btn-ghost ly-back" id="playlist-back">
+              <svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+              <span>返回歌单</span>
+            </button>
+            <div class="playlist-detail-actions">
+              <button class="btn-ghost" id="playlist-rename">重命名</button>
+              <button class="btn-ghost danger" id="playlist-delete">删除歌单</button>
+            </div>
+          </div>
+          <div class="playlist-detail-head">
+            <div class="pl-detail-art" id="playlist-detail-art"></div>
+            <div class="cd-main">
+              <div class="cd-kicker">自定义歌单</div>
+              <div class="cd-name" id="playlist-detail-name"></div>
+              <div class="cd-meta" id="playlist-detail-meta"></div>
+              <div class="cd-actions">
+                <button class="btn-primary" id="playlist-play-all">
+                  <svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+                  播放全部
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="list" id="playlist-song-list"></div>
+        </div>
       </section>
 
       <section id="view-recent" class="view">
@@ -114,6 +240,107 @@
         </div>
         <div class="dl-dir-row" id="dl-dir-row"></div>
         <div class="list" id="dl-list"></div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <div class="view-head">
+          <h2>设置</h2>
+          <span class="set-ver">拾音 v0.5.0</span>
+        </div>
+        <div class="settings">
+          <section class="set-card">
+            <div class="set-card-head">
+              <h3>外观</h3>
+              <span class="set-sub">主题 · 壁纸</span>
+            </div>
+            <div class="set-themes" id="set-themes"></div>
+            <div class="set-row">
+              <label for="set-wp-blur">壁纸模糊</label>
+              <input type="range" id="set-wp-blur" min="0" max="40" step="1" value="12" />
+              <b class="set-val" id="set-wp-blur-val">12px</b>
+            </div>
+            <div class="set-row">
+              <label for="set-wp-dim">壁纸暗度</label>
+              <input type="range" id="set-wp-dim" min="0" max="80" step="1" value="40" />
+              <b class="set-val" id="set-wp-dim-val">40%</b>
+            </div>
+            <div class="set-row">
+              <label>动态壁纸</label>
+              <label class="switch"><input type="checkbox" id="set-wp-motion" checked /><span></span></label>
+              <span class="set-note">视频壁纸循环播放，窗口隐藏时暂停</span>
+            </div>
+            <div class="set-row">
+              <label for="set-accent">强调色</label>
+              <div class="accent-pick">
+                <input type="color" id="set-accent" value="#7f9bff" />
+                <button class="btn-ghost" id="set-accent-auto">自动取色</button>
+                <span class="set-note">仅自定义壁纸主题生效</span>
+              </div>
+              <b class="set-val"></b>
+            </div>
+          </section>
+
+          <section class="set-card">
+            <div class="set-card-head">
+              <h3>壁纸库</h3>
+              <div class="set-actions">
+                <button class="btn-ghost" id="wp-refresh">重新识别</button>
+                <button class="btn-ghost" id="wp-add">添加本地…</button>
+              </div>
+            </div>
+            <p class="set-hint" id="wp-hint">自动识别 Wallpaper Engine 壁纸与当前桌面壁纸；没有找到时使用内置壁纸。</p>
+            <div class="wp-grid" id="wp-grid"></div>
+          </section>
+
+          <section class="set-card">
+            <div class="set-card-head">
+              <h3>存储</h3>
+              <span class="set-sub">缓存与下载分离</span>
+            </div>
+            <div class="set-kv">
+              <div class="set-kv-label">播放缓存目录</div>
+              <div class="set-kv-value" id="set-cache-dir">…</div>
+              <div class="set-actions">
+                <button class="btn-ghost" id="set-cache-open">打开</button>
+                <button class="btn-ghost" id="set-cache-choose">更改…</button>
+              </div>
+            </div>
+            <div class="set-kv">
+              <div class="set-kv-label">缓存占用</div>
+              <div class="set-kv-value" id="set-cache-size">…</div>
+              <div class="set-actions">
+                <button class="btn-ghost danger" id="set-cache-clear">清空缓存</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <label for="set-cache-limit">缓存上限</label>
+              <select id="set-cache-limit">
+                <option value="512">512 MB</option>
+                <option value="1024">1 GB</option>
+                <option value="2048">2 GB</option>
+                <option value="4096">4 GB</option>
+                <option value="8192">8 GB</option>
+                <option value="0">不限</option>
+              </select>
+              <span class="set-note">超过上限时自动清理最旧的缓存</span>
+            </div>
+            <div class="set-kv">
+              <div class="set-kv-label">下载目录</div>
+              <div class="set-kv-value" id="set-dl-dir">…</div>
+              <div class="set-actions">
+                <button class="btn-ghost" id="set-dl-open">打开</button>
+                <button class="btn-ghost" id="set-dl-choose">更改…</button>
+              </div>
+            </div>
+            <p class="set-hint">在线播放的音频与封面写入缓存目录；点「下载」保存的歌曲、歌词和封面进入下载目录。</p>
+          </section>
+
+          <section class="set-card">
+            <div class="set-card-head"><h3>关于</h3></div>
+            <p class="set-hint">拾音 · 全网音乐搜索与播放 · 每日推荐 · 四平台热榜 · 自定义歌单 · 液态玻璃多主题 · Wallpaper Engine 壁纸主题 · 播放缓存与下载分离</p>
+            <p class="set-hint">音源：网易云 / 酷我 / 酷狗 / 咪咕（跨平台自动兜底）</p>
+          </section>
+        </div>
       </section>
 
       <!-- 正在播放 / 歌词（独立视图，替代主内容区） -->
@@ -147,7 +374,10 @@
       <div class="pl-left">
         <img id="pl-cover" alt="" />
         <div class="pl-meta">
-          <div class="pl-title" id="pl-title">未在播放</div>
+          <div class="pl-title-line">
+            <div class="pl-title" id="pl-title">未在播放</div>
+            <span class="pl-cache" id="pl-cache" hidden></span>
+          </div>
           <div class="pl-artist" id="pl-artist">拾音</div>
         </div>
         <button class="icon-btn" id="btn-fav-player" title="我喜欢">
@@ -190,6 +420,7 @@
   </div>
 
   <audio id="audio" preload="auto"></audio>
+  <div id="modal-root"></div>
   <div id="toasts"></div>
   <script src="app.js"></script>
 </body>

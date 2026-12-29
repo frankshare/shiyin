@@ -1,0 +1,6 @@
+[
+  { "id": "aurora", "title": "极夜极光", "file": "aurora.jpg", "thumb": "thumbs/aurora.jpg" },
+  { "id": "forest", "title": "雾林晨霭", "file": "forest.jpg", "thumb": "thumbs/forest.jpg" },
+  { "id": "dune", "title": "暮色沙丘", "file": "dune.jpg", "thumb": "thumbs/dune.jpg" },
+  { "id": "abyss", "title": "深海静流", "file": "abyss.jpg", "thumb": "thumbs/abyss.jpg" }
+]

@@ -83,6 +83,110 @@ async function resolveUrl(track) {
   return { url: null, size: 0 };
 }
 
+// ---------- 排行榜 ----------
+const MIGU_RANK_INDEX = 'https://app.u.nf.migu.cn/bmw/rank/rank-index/v2.0';
+const MIGU_RANK_INDEX_PC = 'https://app.c.nf.migu.cn/pc/bmw/rank/rank-index/v1.0';
+const MIGU_RANK_INFO = 'https://app.c.nf.migu.cn/bmw/rank/rank-info/v1.0';
+const MIGU_RANK_HEADERS = { Referer: 'https://music.migu.cn/' };
+
+async function chartList() {
+  let lastErr = null;
+  for (const url of [MIGU_RANK_INDEX, MIGU_RANK_INDEX_PC]) {
+    try {
+      const json = await fetchJson(url, { headers: MIGU_RANK_HEADERS, timeoutMs: 12000 });
+      if (json.code !== '000000' || !json.data) continue;
+      const seen = new Set();
+      const charts = [];
+      for (const g of json.data.contents || []) {
+        const group = g.style || '咪咕榜单';
+        for (const c of g.contents || []) {
+          const id = String(c.rankId || '');
+          if (!id || !c.rankName || seen.has(id)) continue;
+          seen.add(id);
+          charts.push({
+            id,
+            name: c.rankName,
+            cover: c.imageUrl || '',
+            description: '咪咕音乐 · ' + group,
+            updateFrequency: '',
+            trackCount: 0,
+            group,
+          });
+        }
+      }
+      if (charts.length) return { charts };
+      lastErr = new Error('咪咕榜单目录为空');
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('咪咕榜单目录不可用');
+}
+
+async function chartSongs(chartId, limit = 100) {
+  const max = Math.min(Math.max(Number(limit) || 100, 1), 300);
+  const pages = Math.max(1, Math.ceil(max / 50));
+  const tracks = [];
+  let meta = {};
+  for (let pageNo = 1; pageNo <= pages; pageNo++) {
+    const json = await fetchJson(
+      `${MIGU_RANK_INFO}?pageNo=${pageNo}&rankId=${encodeURIComponent(chartId)}`,
+      { headers: MIGU_RANK_HEADERS, timeoutMs: 12000 }
+    );
+    if (json.code !== '000000') break;
+    const d = json.data || {};
+    meta = {
+      name: d.title || meta.name || '',
+      description: d.desc || meta.description || '',
+      updateFrequency: d.updateTime || meta.updateFrequency || '',
+      trackCount: Number(d.totalCount) || meta.trackCount || 0,
+    };
+    let added = 0;
+    for (const item of d.contents || []) {
+      let sd = {};
+      try {
+        sd = JSON.parse(item.songData || '{}');
+      } catch {
+        sd = {};
+      }
+      const title = sd.songName || item.txt || '';
+      const artist =
+        (sd.singerList || []).map((a) => a.name).filter(Boolean).join(' / ') || item.txt2 || '';
+      const copyrightId = item.copyrightId || sd.copyrightId || '';
+      const contentId = item.contentId || sd.contentId || '';
+      if (!title || !artist || !copyrightId) continue;
+      tracks.push({
+        platform: 'migu',
+        id: String(copyrightId),
+        copyrightId: String(copyrightId),
+        contentId: String(contentId),
+        songId: String(sd.songId || item.songId || ''),
+        albumId: String(sd.albumId || ''),
+        title,
+        artist,
+        album: sd.album || '',
+        durationMs: parseDur(sd.duration),
+        cover: item.img || sd.img1 || sd.img2 || '',
+        vip: !!item.vip,
+      });
+      added++;
+      if (tracks.length >= max) break;
+    }
+    if (!added || tracks.length >= max) break;
+  }
+  return {
+    chart: {
+      id: String(chartId),
+      name: meta.name || '',
+      cover: '',
+      description: meta.description || '',
+      updateFrequency: meta.updateFrequency || '',
+      trackCount: meta.trackCount || tracks.length,
+    },
+    tracks,
+  };
+}
+
 async function lyric(track) {
   try {
     const json = await fetchJson(
@@ -97,4 +201,4 @@ async function lyric(track) {
   }
 }
 
-module.exports = { search, resolveUrl, lyric };
+module.exports = { search, resolveUrl, lyric, chartList, chartSongs };

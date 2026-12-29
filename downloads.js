@@ -38,8 +38,8 @@ class DownloadManager {
     return p;
   }
 
-  enqueue({ track, url, dir, lyric, cover }) {
-    if (!url) return null;
+  enqueue({ track, url, dir, lyric, cover, localPath, coverPath }) {
+    if (!url && !localPath) return null;
     const id = 'dl' + this.seq++;
     const base = sanitize(`${track.artist || '未知'} - ${track.title || '未命名'}`);
     const item = {
@@ -50,10 +50,12 @@ class DownloadManager {
       platform: track.platform || '',
       url,
       dir,
-      filePath: this.uniquePath(dir, base, guessExt(url)),
+      filePath: this.uniquePath(dir, base, guessExt(url || localPath)),
       base,
       lyric: lyric || '',
       coverUrl: cover || '',
+      localPath: localPath || null,
+      coverPath: coverPath || null,
       status: 'queued',
       received: 0,
       total: 0,
@@ -86,26 +88,40 @@ class DownloadManager {
     let lastEmit = 0;
     const tmp = item.filePath + '.part';
     try {
-      const res = await net.fetch(item.url, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
-      if (!res.ok && res.status !== 206) throw new Error('HTTP ' + res.status);
-      item.total = Number(res.headers.get('content-length')) || 0;
-      const sink = fs.createWriteStream(tmp);
-      const reader = res.body.getReader();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        await new Promise((resolve, reject) => sink.write(Buffer.from(value), (err) => (err ? reject(err) : resolve())));
-        item.received += value.length;
-        const now = Date.now();
-        if (now - lastEmit > 250) { lastEmit = now; this.sendState(); }
+      if (item.localPath && fs.existsSync(item.localPath)) {
+        // 已经在播放缓存里：直接复制，不再重复下载
+        const st = fs.statSync(item.localPath);
+        await fs.promises.copyFile(item.localPath, tmp);
+        item.total = st.size;
+        item.received = st.size;
+        fs.renameSync(tmp, item.filePath);
+      } else {
+        const res = await net.fetch(item.url, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
+        if (!res.ok && res.status !== 206) throw new Error('HTTP ' + res.status);
+        item.total = Number(res.headers.get('content-length')) || 0;
+        const sink = fs.createWriteStream(tmp);
+        const reader = res.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          await new Promise((resolve, reject) => sink.write(Buffer.from(value), (err) => (err ? reject(err) : resolve())));
+          item.received += value.length;
+          const now = Date.now();
+          if (now - lastEmit > 250) { lastEmit = now; this.sendState(); }
+        }
+        await new Promise((r) => sink.end(r));
+        fs.renameSync(tmp, item.filePath);
       }
-      await new Promise((r) => sink.end(r));
-      fs.renameSync(tmp, item.filePath);
       // 歌词 / 封面随下（借鉴 music-dl）
       if (item.lyric) {
         try { fs.writeFileSync(this.uniquePath(item.dir, item.base, '.lrc'), item.lyric, 'utf-8'); } catch {}
       }
-      if (item.coverUrl) {
+      if (item.coverPath && fs.existsSync(item.coverPath)) {
+        try {
+          const ext = path.extname(item.coverPath).toLowerCase() || '.jpg';
+          fs.copyFileSync(item.coverPath, this.uniquePath(item.dir, item.base, ext));
+        } catch {}
+      } else if (item.coverUrl) {
         try {
           const c = await net.fetch(item.coverUrl, { headers: { 'User-Agent': UA } });
           if (c.ok) {

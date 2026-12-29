@@ -1,8 +1,8 @@
 {
   "name": "shiyin",
   "productName": "拾音",
-  "version": "0.2.0",
-  "description": "全网音乐搜索与播放桌面应用（液态玻璃 · 多主题 · 下载队列 · 歌词点播）",
+  "version": "0.5.0",
+  "description": "全网音乐搜索与播放桌面应用（液态玻璃 · 每日推荐 · 四平台热榜 · 自定义歌单 · 多主题 · 壁纸主题 · 下载队列 · 歌词点播）",
   "main": "main.js",
   "author": "frankshare",
   "license": "MIT",
@@ -28,10 +28,14 @@
       "main.js",
       "preload.js",
       "downloads.js",
+      "cache.js",
+      "wallpapers.js",
+      "recommend.js",
       "package.json",
       "services/**/*",
       "renderer/**/*",
-      "assets/icon-v3.ico"
+      "assets/icon-v4.ico",
+      "assets/wallpapers/**/*"
     ],
     "win": {
       "target": [
@@ -42,7 +46,7 @@
           ]
         }
       ],
-      "icon": "assets/icon-v3.ico"
+      "icon": "assets/icon-v4.ico"
     },
     "portable": {
       "artifactName": "拾音-${version}.exe"
